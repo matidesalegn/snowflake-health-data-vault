@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: int_patient_current
+    description: Latest PII and demographics per patient, from the two satellites.
+    columns:
+      - name: patient_hk
+        tests: [unique, not_null]
+  - name: int_encounter_current
+    description: Encounter with participants and latest details.
+    columns:
+      - name: encounter_hk
+        tests: [unique, not_null]
+  - name: bv_encounter_readmissions
+    description: One row per inpatient stay with the next inpatient admission and a 30-day readmission flag (Snowpark Python model).
+    config:
+      readmission_window_days: "{{ var('readmission_window_days') }}"
+    columns:
+      - name: encounter_hk
+        tests: [unique, not_null]
+      - name: days_to_readmission
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "< 0"
+              config: {where: "overlaps_next_stay"}
+      - name: is_readmitted_30d
+        tests: [not_null]

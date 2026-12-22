@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (git-ignored) and adjust.
+prefix               = "HV"
+database_name        = "HEALTH_VAULT"
+warehouse_size       = "XSMALL"
+auto_suspend_seconds = 60
+monthly_credit_quota = 20
+human_users          = ["YOUR_SNOWFLAKE_USER"]
+# Public key of the dbt service user, PEM body without the BEGIN/END lines:
+# dbt_service_user_public_key = "MIIBIjANBgkqh..."

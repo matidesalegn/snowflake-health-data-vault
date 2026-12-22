@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: hub_patient
+    columns:
+      - {name: patient_hk, tests: [unique, not_null]}
+      - {name: patient_id, tests: [unique, not_null]}
+  - name: hub_encounter
+    columns:
+      - {name: encounter_hk, tests: [unique, not_null]}
+  - name: hub_practitioner
+    columns:
+      - {name: practitioner_hk, tests: [unique, not_null]}
+  - name: hub_organization
+    columns:
+      - {name: organization_hk, tests: [unique, not_null]}
+
+  - name: link_encounter
+    columns:
+      - {name: encounter_link_hk, tests: [unique, not_null]}
+      - name: encounter_hk
+        tests: [not_null, {relationships: {to: ref('hub_encounter'), field: encounter_hk}}]
+      - name: patient_hk
+        tests: [not_null, {relationships: {to: ref('hub_patient'), field: patient_hk}}]
+      - name: practitioner_hk
+        tests: [{relationships: {to: ref('hub_practitioner'), field: practitioner_hk}}]
+      - name: organization_hk
+        tests: [{relationships: {to: ref('hub_organization'), field: organization_hk}}]
+
+  - name: sat_patient_pii
+    description: Patient identifiers, name, birth date, contact and address. Raw PHI; tagged by the post-hook.
+    config:
+      post_hook: "{{ apply_phi_tags() }}"
+    columns:
+      - name: patient_hk
+        tests: [not_null, {relationships: {to: ref('hub_patient'), field: patient_hk}}]
+      - {name: mrn, meta: {phi: record_id}}
+      - {name: ssn, meta: {phi: identifier}}
+      - {name: drivers_license, meta: {phi: identifier}}
+      - {name: passport, meta: {phi: identifier}}
+      - {name: given_name, meta: {phi: name}}
+      - {name: family_name, meta: {phi: name}}
+      - {name: birth_date, meta: {phi: dob}}
+      - {name: phone, meta: {phi: contact}}
+      - {name: address_line, meta: {phi: address}}
+      - {name: city, meta: {phi: address}}
+      - {name: postal_code, meta: {phi: zip}}
+      - {name: latitude, meta: {phi: geo}}
+      - {name: longitude, meta: {phi: geo}}
+    tests:
+      - dbt_utils.unique_combination_of_columns: {combination_of_columns: [patient_hk, load_datetime]}
+  - name: sat_patient_demographics
+    columns:
+      - name: patient_hk
+        tests: [not_null, {relationships: {to: ref('hub_patient'), field: patient_hk}}]
+    tests:
+      - dbt_utils.unique_combination_of_columns: {combination_of_columns: [patient_hk, load_datetime]}
+  - name: sat_encounter_details
+    tests:
+      - dbt_utils.unique_combination_of_columns: {combination_of_columns: [encounter_hk, load_datetime]}
+  - name: sat_organization
+    tests:
+      - dbt_utils.unique_combination_of_columns: {combination_of_columns: [organization_hk, load_datetime]}
+  - name: sat_practitioner
+    tests:
+      - dbt_utils.unique_combination_of_columns: {combination_of_columns: [practitioner_hk, load_datetime]}
+
+  - name: nhl_condition
+    columns:
+      - {name: condition_hk, tests: [unique, not_null]}
+      - {name: patient_hk, tests: [{relationships: {to: ref('hub_patient'), field: patient_hk}}]}
+      - {name: encounter_hk, tests: [{relationships: {to: ref('hub_encounter'), field: encounter_hk}}]}
+  - name: nhl_observation
+    columns:
+      - {name: observation_hk, tests: [unique, not_null]}
+      - {name: patient_hk, tests: [{relationships: {to: ref('hub_patient'), field: patient_hk}}]}
+  - name: nhl_medication_request
+    columns:
+      - {name: medication_request_hk, tests: [unique, not_null]}
+  - name: nhl_procedure
+    columns:
+      - {name: procedure_hk, tests: [unique, not_null]}
+  - name: nhl_immunization
+    columns:
+      - {name: immunization_hk, tests: [unique, not_null]}

@@ -1,0 +1,9 @@
+version: 2
+snapshots:
+  - name: snap_patient
+    description: SCD2 history of the patient attributes that change (address, phone, marital status, death).
+    columns:
+      - {name: address_line, meta: {phi: address}}
+      - {name: city, meta: {phi: address}}
+      - {name: postal_code, meta: {phi: zip}}
+      - {name: phone, meta: {phi: contact}}

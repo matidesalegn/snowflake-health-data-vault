@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "health-vault"
+version = "0.1.0"
+description = "Synthetic FHIR health data vault on Snowflake: Terraform, dbt + automate_dv, Snowpark, tag-based PHI masking"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Matiwos Desalegn"}]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "pandas>=2.1",
+    "great_expectations>=1.5,<2",
+    "snowflake-snowpark-python>=1.30",
+    "dbt-core>=1.10,<1.13",
+    "dbt-snowflake>=1.10,<1.13",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["health_vault*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["dbt/dbt_packages", "dbt/target"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "N"]
+ignore = ["S101", "S311", "S202", "N812"]  # test asserts; random for synthetic data; tar paths checked; Snowpark `F` alias
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+filterwarnings = ["ignore::DeprecationWarning"]

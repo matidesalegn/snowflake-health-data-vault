@@ -1,0 +1,20 @@
+# Two ways to run the same project:
+#   laptop / CI : key-pair auth as the dbt service user (env vars below, never committed)
+#   Snowflake   : CREATE DBT PROJECT ... runs it inside the account; account, user and
+#                 authentication fields are ignored there and the caller's role is used.
+health_vault:
+  target: prod
+  outputs:
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', 'not_used_in_snowflake') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', 'HV_DBT_SVC') }}"
+      authenticator: snowflake_jwt
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH', '') }}"
+      role: HV_TRANSFORMER
+      warehouse: HV_TRANSFORM_WH
+      database: HEALTH_VAULT
+      schema: STAGING
+      threads: 4
+      client_session_keep_alive: false
+      query_tag: health_vault_dbt

@@ -1,0 +1,17 @@
+version: 2
+sources:
+  - name: raw
+    database: HEALTH_VAULT
+    schema: RAW
+    tables:
+      - name: fhir_resources
+        description: One row per FHIR resource, loaded by scripts/sql/load.sql with COPY INTO.
+        columns:
+          - name: resource_type
+          - name: resource_id
+          - name: resource
+            description: The FHIR resource exactly as Synthea wrote it (VARIANT).
+          - name: batch_id
+          - name: source_file
+          - name: file_row_number
+          - name: loaded_at

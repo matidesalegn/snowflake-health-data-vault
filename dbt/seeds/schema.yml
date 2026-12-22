@@ -1,0 +1,10 @@
+version: 2
+seeds:
+  - name: load_manifest
+    description: Rows per resource type per uploaded file, written by scripts/prepare_batches.py. Raw counts are reconciled against it.
+    config:
+      column_types: {expected_rows: number, file_bytes: number}
+  - name: batches
+    description: One row per batch with its extract time; used as the effective date when a resource has no meta.lastUpdated.
+    config:
+      column_types: {extracted_at: timestamp_ntz}

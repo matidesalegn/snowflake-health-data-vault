@@ -1,0 +1,52 @@
+name: health_vault
+version: "0.1.0"
+config-version: 2
+require-dbt-version: [">=1.9.0", "<2.0.0"]
+profile: health_vault
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # automate_dv
+  hash: MD5                      # BINARY(16) keys; see docs/decisions.md
+  null_placeholder_string: "^^"
+  # first and last day of dim_date
+  calendar_start: "1900-01-01"  # Synthea keeps encounters back to 1918
+  calendar_end: "2027-12-31"
+  readmission_window_days: 30
+
+flags:
+  require_explicit_package_overrides_for_builtin_materializations: false
+
+models:
+  health_vault:
+    +query_tag: health_vault_dbt
+    staging:
+      +schema: STAGING
+      +materialized: view
+    raw_vault:
+      +schema: RAW_VAULT
+      +materialized: incremental
+      +on_schema_change: fail
+    business_vault:
+      +schema: BUSINESS_VAULT
+      +materialized: table
+    marts:
+      +schema: MARTS
+      +materialized: table
+      +post-hook: "{{ apply_phi_tags() }}"
+
+snapshots:
+  health_vault:
+    +target_schema: SNAPSHOTS
+    +post-hook: "{{ apply_phi_tags() }}"
+
+seeds:
+  health_vault:
+    +schema: OPS
+    +quote_columns: false

@@ -1,0 +1,3 @@
+batch_id,extracted_at,description
+b001,2026-12-01 00:00:00,"Synthea population 1: 1,160 patients, 10 years of history"
+b002,2026-12-15 09:00:00,"Synthea population 2 (233 new patients) plus new versions of 128 b001 patients"

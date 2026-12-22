@@ -1,0 +1,111 @@
+version: 2
+
+models:
+  - name: dim_patient
+    description: Current patient dimension. Columns with meta.phi are tagged and masked for HV_ANALYST.
+    columns:
+      - name: patient_key
+        tests: [unique, not_null]
+      - {name: patient_id, meta: {phi: record_id}}
+      - {name: mrn, meta: {phi: record_id}}
+      - {name: ssn, meta: {phi: identifier}}
+      - {name: drivers_license, meta: {phi: identifier}}
+      - {name: passport, meta: {phi: identifier}}
+      - {name: given_name, meta: {phi: name}}
+      - {name: family_name, meta: {phi: name}}
+      - {name: birth_date, meta: {phi: dob}}
+      - {name: phone, meta: {phi: contact}}
+      - {name: address_line, meta: {phi: address}}
+      - {name: city, meta: {phi: address}}
+      - {name: postal_code, meta: {phi: zip}}
+      - {name: latitude, meta: {phi: geo}}
+      - {name: longitude, meta: {phi: geo}}
+      - name: gender
+        tests:
+          - accepted_values: {values: [male, female]}
+      - name: age_years
+        tests:
+          - dbt_utils.accepted_range: {min_value: 0, max_value: 125, where: "age_years is not null"}
+
+  - name: dim_patient_history
+    description: SCD2 patient dimension from snap_patient.
+    columns:
+      - name: patient_version_key
+        tests: [unique, not_null]
+      - name: patient_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_patient'), field: patient_key}
+      - {name: address_line, meta: {phi: address}}
+      - {name: city, meta: {phi: address}}
+      - {name: postal_code, meta: {phi: zip}}
+      - {name: phone, meta: {phi: contact}}
+    tests:
+      - dbt_utils.expression_is_true:
+          expression: "valid_to is null or valid_to > valid_from"
+      - one_current_row_per_key: {key: patient_key}
+
+  - name: dim_practitioner
+    columns:
+      - name: practitioner_key
+        tests: [unique, not_null]
+  - name: dim_organization
+    columns:
+      - name: organization_key
+        tests: [unique, not_null]
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+
+  - name: fct_encounter
+    description: One row per encounter, with the 30-day readmission flag from the business vault.
+    columns:
+      - name: encounter_key
+        tests: [unique, not_null]
+      - name: patient_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_patient'), field: patient_key}
+      - name: practitioner_key
+        tests:
+          - relationships: {to: ref('dim_practitioner'), field: practitioner_key}
+      - name: organization_key
+        tests:
+          - relationships: {to: ref('dim_organization'), field: organization_key}
+      - name: start_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: encounter_class
+        tests:
+          - accepted_values: {values: [AMB, EMER, IMP, OBSENC, VR, HH, WELLNESS, URGENTCARE, ACUTE, SNF]}
+      - name: duration_minutes
+        tests:
+          - dbt_utils.accepted_range: {min_value: 0}
+
+  - name: fct_observation
+    columns:
+      - name: observation_key
+        tests: [unique, not_null]
+      - name: patient_key
+        tests:
+          - relationships: {to: ref('dim_patient'), field: patient_key}
+      - name: loinc_code
+        tests: [not_null]
+  - name: fct_condition
+    columns:
+      - name: condition_key
+        tests: [unique, not_null]
+      - name: patient_key
+        tests:
+          - relationships: {to: ref('dim_patient'), field: patient_key}
+  - name: fct_medication_request
+    columns:
+      - name: medication_request_key
+        tests: [unique, not_null]
+  - name: dt_encounters_daily
+    description: Dynamic table over the raw vault, incremental refresh, target lag 1 day.
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [start_date_key, organization_key, encounter_class]
