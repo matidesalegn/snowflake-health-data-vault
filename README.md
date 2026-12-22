@@ -9,6 +9,11 @@ policies, resource monitor) defined in Terraform. Every number below comes from 
 Snowflake Enterprise trial account on 22 December 2026, and the whole project used about
 **0.55 credits**.
 
+![Walkthrough](docs/images/walkthrough.gif)
+
+[Watch the 1080p walkthrough (MP4)](docs/video/walkthrough.mp4). It is a captioned slideshow made
+from screenshots of the Snowflake runs and figures from this README, not a screen recording.
+
 All data is synthetic. No real person appears anywhere in this repository or in the account.
 
 ```
