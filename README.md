@@ -204,9 +204,11 @@ The account was set up and every step ran from a Snowsight worksheet, as SQL:
    [`08_great_expectations.sql`](scripts/sql/08_great_expectations.sql).
 
 The Terraform configuration in [`infra/terraform`](infra/terraform) (Snowflake provider 2.x,
-key-pair auth from environment variables) passes `terraform fmt` and is checked in CI, with a
-plan on pull requests and an apply on `main` once repository secrets and a remote state backend
-are set. It was not applied to this account: the build machine had no network route to
+key-pair auth from environment variables) passes `terraform fmt`. The CI workflow is set
+up to validate it, with a plan on pull requests and an apply on `main` once repository secrets and
+a remote state backend are set, but the workflow has not run on GitHub yet, so the configuration
+has not been validated against the provider. It was not applied to this account: the
+build machine had no network route to
 Snowflake's API, so the identical SQL bootstrap did the job. For the same reason the key-pair
 service user in [`00_service_user.sql`](scripts/sql/00_service_user.sql) is ready but was not
 needed.

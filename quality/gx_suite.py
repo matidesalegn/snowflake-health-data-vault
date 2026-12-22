@@ -3,8 +3,8 @@
 The suites check what dbt tests do not express well: value distributions and plausible
 clinical ranges (vital signs within physiological limits, encounter lengths, readmission
 rate within a band), plus row-count floors. They run on pandas DataFrames, so the same code
-runs in CI on fixtures, on a laptop against Snowflake, or inside Snowflake in a Snowpark
-procedure (scripts/sql/08_great_expectations.sql).
+runs in the unit tests on fixtures, on a laptop against Snowflake, or inside Snowflake in a
+Snowpark procedure (scripts/sql/08_great_expectations.sql).
 """
 
 from __future__ import annotations

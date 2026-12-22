@@ -99,8 +99,8 @@ Snowpark rule equal to its SQL twin. Great Expectations guards plausibility: vit
 physiological ranges per LOINC code, encounter classes and lengths, a readmission rate inside a
 believable band, row-count floors.
 
-The GX suites run on pandas DataFrames, so the same code runs in CI on fixtures and inside
-Snowflake: `OPS.RUN_GX_SUITES` is a Snowpark Python procedure that imports `gx_suite.py` from a
+The GX suites run on pandas DataFrames, so the same code runs in the local tests on fixtures
+and inside Snowflake: `OPS.RUN_GX_SUITES` is a Snowpark Python procedure that imports `gx_suite.py` from a
 stage and uses `great-expectations` 1.8.0 from Snowflake's Anaconda channel, so nothing is
 pip-installed and no data leaves the account. Results land in `OPS.GX_RESULTS`, one row per
 suite per run. The package list has to be `snowflake-snowpark-python[pandas]`, not
