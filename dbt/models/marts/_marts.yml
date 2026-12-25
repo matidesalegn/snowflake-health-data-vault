@@ -20,6 +20,7 @@ models:
       - {name: postal_code, meta: {phi: zip}}
       - {name: latitude, meta: {phi: geo}}
       - {name: longitude, meta: {phi: geo}}
+      - {name: deceased_date, meta: {phi: dob}}
       - name: gender
         tests:
           - accepted_values: {values: [male, female]}
@@ -40,6 +41,7 @@ models:
       - {name: city, meta: {phi: address}}
       - {name: postal_code, meta: {phi: zip}}
       - {name: phone, meta: {phi: contact}}
+      - {name: deceased_date, meta: {phi: dob}}
     tests:
       - dbt_utils.expression_is_true:
           expression: "valid_to is null or valid_to > valid_from"

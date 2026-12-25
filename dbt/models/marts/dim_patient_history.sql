@@ -1,3 +1,4 @@
+{{ config(materialized='masked_table') }}
 -- SCD type 2 patient dimension from the dbt snapshot: one row per version of a patient,
 -- valid_from = the source's effective date, valid_to null for the current version.
 select

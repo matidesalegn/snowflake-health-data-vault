@@ -7,3 +7,9 @@ select 'observation', observation_hk from {{ ref('nhl_observation') }} o
 union all
 select 'medication_request', medication_request_hk from {{ ref('nhl_medication_request') }} m
   where not exists (select 1 from {{ ref('hub_patient') }} h where h.patient_hk = m.patient_hk)
+union all
+select 'procedure', procedure_hk from {{ ref('nhl_procedure') }} p
+  where not exists (select 1 from {{ ref('hub_patient') }} h where h.patient_hk = p.patient_hk)
+union all
+select 'immunization', immunization_hk from {{ ref('nhl_immunization') }} i
+  where not exists (select 1 from {{ ref('hub_patient') }} h where h.patient_hk = i.patient_hk)
