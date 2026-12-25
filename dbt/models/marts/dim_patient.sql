@@ -1,5 +1,6 @@
--- Current patient dimension. PHI columns carry `meta.phi` in _marts.yml; the post-hook tags
--- them and the tag's masking policies decide what each role sees.
+{{ config(materialized='masked_table') }}
+-- Current patient dimension. PHI columns carry `meta.phi` in _marts.yml. They are tagged before
+-- the rows are loaded, and the tag's masking policies decide what each role sees.
 select
     patient_key,
     patient_id,

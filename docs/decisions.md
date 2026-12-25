@@ -58,14 +58,19 @@ Three masking policies (text, date, float) are attached to one tag, `GOVERNANCE.
 the tag on a column from its `meta.phi` value in the model's YAML (`name`, `record_id`,
 `identifier`, `dob`, `contact`, `address`, `zip`, `geo`), and the text policy reads the tag value
 to pick how to mask: names and addresses are hidden, SSNs keep the last four digits, ZIP codes
-keep three digits (the HIPAA safe-harbor rule), birth dates keep the year, coordinates keep one
-decimal place, and record identifiers become a SHA-256 hash so analysts can still count and
-join patients without seeing who they are.
+keep three digits, birth and death dates keep the year, coordinates
+keep one decimal place, and record identifiers become a SHA-256 hash so analysts can still count
+and join patients without seeing who they are.
 
-A new PHI column needs one line of YAML, and it is masked the moment it is created, in every
-table that carries the tag. The policies test `CURRENT_ROLE()`, not `IS_ROLE_IN_SESSION()`, so
-a user who also holds the clinician role cannot unmask an analyst session through secondary
-roles; even `ACCOUNTADMIN` sees masked values. The transformer role sees clear values because
+A new PHI column needs one line of YAML, and it is masked in every table that carries the tag.
+The tag has to be there before the rows are: `HV_ANALYST` can read a mart from the instant it
+exists (a future grant), so a post-hook that tags a finished table is a moment too late. The two
+patient marts use the `masked_table` materialization, which creates an empty table beside the live
+one, tags it, loads it and swaps the two. The post-hook stays as a second line of defence, and it
+tags the vault and the snapshot, which analysts cannot read.
+
+The policies test `CURRENT_ROLE()`, not `IS_ROLE_IN_SESSION()`, so a user who also holds the
+clinician role cannot unmask an analyst session through secondary roles; even `ACCOUNTADMIN` sees masked values. The transformer role sees clear values because
 it has to build the marts from them.
 
 ## 6. Snowpark for the one rule that reads better as code

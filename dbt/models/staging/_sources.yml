@@ -5,7 +5,7 @@ sources:
     schema: RAW
     tables:
       - name: fhir_resources
-        description: One row per FHIR resource, loaded by scripts/sql/load.sql with COPY INTO.
+        description: One row per FHIR resource, loaded by scripts/sql/02_load_batch.sql with COPY INTO.
         columns:
           - name: resource_type
           - name: resource_id

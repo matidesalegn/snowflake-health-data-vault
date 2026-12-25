@@ -136,7 +136,8 @@ The two failures on the first try were real findings, not flaky tests:
 The same three rows of `dim_patient`, queried by each role. No grant differs between the two
 roles; the masking policies on the `PHI` tag decide what each sees. Names and street addresses
 are hidden, SSNs and phone numbers keep the last four digits, ZIP codes keep three digits and
-birth dates keep the year (the HIPAA safe-harbor rules), coordinates keep one decimal.
+birth and death dates keep the year, coordinates keep one decimal. This is masking by role, not
+full HIPAA de-identification: clinical dates stay exact and ages over 89 are not grouped.
 
 ![HV_ANALYST sees masked PHI](docs/images/masking_analyst.png)
 
@@ -147,6 +148,15 @@ birth dates keep the year (the HIPAA safe-harbor rules), coordinates keep one de
 sessions start with `USE SECONDARY ROLES ALL`, so a user who also holds `ACCOUNTADMIN` gets
 through on a secondary role until secondary roles are turned off. The masking policies test
 `CURRENT_ROLE()` for exactly this reason, so secondary roles never unmask data.
+
+The masking has no gap while a build runs. dbt normally creates a table with its data and runs
+the post-hook afterwards, which left the two patient tables readable in clear for a moment on
+every build. They now use a small materialization of their own,
+[`masked_table`](dbt/macros/masked_table.sql): create empty, tag, load, then swap with the live
+table. A unit test replays those statements in order and fails if an analyst could read an
+untagged column after any of them. It replaces dbt's own functions with stand-ins, so only a
+build proves the whole. This change, and the tag on the death date, came after the
+runs reported here and have not been run on Snowflake yet.
 
 ### Dynamic table
 
@@ -241,12 +251,12 @@ scripts/              Synthea generation, batch packaging, dbt and GX archives, 
 dbt/                  staging, raw_vault, business_vault (Snowpark model), snapshots, marts, tests
 quality/              Great Expectations suites and their Snowpark handler
 src/health_vault/     batch packaging and change generation (unit-tested)
-tests/                pytest: packaging, changes, readmission rule, GX suites, Terraform/SQL parity
+tests/                pytest: packaging, changes, readmission rule, GX suites, masking order, Terraform/SQL parity
 docs/                 design decisions, screenshots
 ```
 
 ```
-make install && make test    # 20 tests, no Snowflake needed
+make install && make test    # 25 tests, no Snowflake needed
 make lint
 ```
 

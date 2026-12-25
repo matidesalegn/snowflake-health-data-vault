@@ -1,6 +1,7 @@
 # Tag-based masking (Enterprise edition). dbt sets the PHI tag on columns from their `meta.phi`
 # value; the tag carries one masking policy per data type, so any new tagged column is masked
-# the moment it is created, with no per-column policy work.
+# with no per-column policy work. The tag has to be set before the rows are loaded: see
+# dbt/macros/masked_table.sql.
 #
 # Who sees clear values: the CLINICIAN role, and TRANSFORMER (which must read real values to
 # build the marts). The check uses CURRENT_ROLE(), not IS_ROLE_IN_SESSION(), so secondary roles
@@ -33,7 +34,7 @@ resource "snowflake_masking_policy" "phi_string" {
         WHEN 'record_id' THEN SHA2(VAL, 256)                 -- pseudonymous but still joinable
         WHEN 'identifier' THEN 'XXX-XX-' || RIGHT(VAL, 4)     -- SSN, licence, passport
         WHEN 'contact' THEN '***-***-' || RIGHT(VAL, 4)
-        WHEN 'zip' THEN LEFT(VAL, 3) || '**'                  -- HIPAA safe harbor keeps 3 digits
+        WHEN 'zip' THEN LEFT(VAL, 3) || '**'                  -- keep the first 3 digits
         ELSE '*** masked ***'                                 -- name, address and anything new
       END
     END
